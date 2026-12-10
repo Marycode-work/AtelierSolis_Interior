@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Atelier Solis — Interior Architecture &amp; Spatial Design</title>
+    <meta
+      name="description"
+      content="Atelier Solis is a contemporary luxury interior architecture studio shaping serene residences, monolithic stone sanctuaries, and timeless spatial experiences."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500&family=Space+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body class="is-locked">
+    <!-- SOPHISTICATED PRELOADER / ENTRY EXPERIENCE -->
+    <div class="preloader" id="preloader" role="dialog" aria-label="Studio entry preloader">
+      <div class="preloader__top">
+        <span>Spatial Exposition · No. 01</span>
+        <span>New York · Milan · Zurich</span>
+      </div>
+
+      <div class="preloader__center">
+        <div>
+          <p class="preloader__subtitle">Interior Architecture &amp; Spatial Design</p>
+          <h1 class="preloader__brand">ATELIER SOLIS</h1>
+        </div>
+
+        <div class="preloader__progress-wrap">
+          <div class="preloader__bar-track">
+            <div class="preloader__bar-fill" id="preloader-fill"></div>
+          </div>
+          <div class="preloader__counter">
+            <span>CALIBRATING 3D SANCTUARY</span>
+            <span id="preloader-percent">000</span>
+          </div>
+        </div>
+
+        <div class="preloader__entry-actions" id="preloader-actions">
+          <button type="button" class="editorial-btn editorial-btn--light" id="enter-with-sound">
+            <span>Enter Experience · With Sound</span>
+          </button>
+          <button type="button" class="preloader__skip" id="enter-silent">
+            Enter Without Sound
+          </button>
+        </div>
+      </div>
+
+      <div class="preloader__bottom">
+        <span>360° Interactive Showroom</span>
+        <span>WebGL · Three.js · GSAP</span>
+      </div>
+    </div>
+
+    <!-- MINIMAL TRANSPARENT HEADER -->
+    <header id="site-header"></header>
+
+    <main>
+      <!-- SECTION 01 — IMMERSIVE 3D ROTATING HERO -->
+      <section class="hero-3d" id="hero-section" aria-label="Immersive 3D Architectural Showroom">
+        <div class="hero-3d__canvas-wrap" id="hero-canvas-wrap"></div>
+        <div class="hero-3d__vignette"></div>
+
+        <!-- Object Inspection Drawer -->
+        <aside class="hero-inspector" id="hero-inspector" aria-live="polite">
+          <div class="hero-inspector__top">
+            <span id="inspector-code">OBJECT 01</span>
+            <button type="button" class="hero-inspector__close" id="inspector-close">
+              Return 360°
+            </button>
+          </div>
+          <h2 class="hero-inspector__title" id="inspector-title">Apollonas Arch Console</h2>
+          <p class="hero-inspector__copy" id="inspector-copy"></p>
+          <div class="hero-inspector__specs" id="inspector-specs"></div>
+        </aside>
+
+        <div class="hero-3d__hud container">
+          <div class="hero-3d__top-meta">
+            <span class="hero-3d__kicker">The Solis Rotunda · Collection 2026</span>
+            <div class="hero-3d__compass" aria-label="Rotunda azimuth angle">
+              <div class="hero-3d__dial">
+                <div class="hero-3d__dial-needle" id="compass-needle"></div>
+              </div>
+              <span id="compass-deg">000°</span>
+            </div>
+          </div>
+
+          <div class="hero-3d__bottom">
+            <div class="hero-3d__headline-block">
+              <h2 class="hero-3d__title" id="hero-title">
+                Architecture of <em>Quiet</em> Permanence
+              </h2>
+              <p class="hero-3d__desc" id="hero-desc">
+                Explore our rotating virtual travertine sanctuary—where sculptural interior works,
+                filtered daylight, and spatial stillness converge.
+              </p>
+            </div>
+
+            <div class="hero-3d__object-switcher">
+              <span class="hero-3d__hint">Click &amp; Drag to Rotate 360° · Inspect Pieces</span>
+              <div class="hero-3d__pills" role="group" aria-label="3D showroom focal points">
+                <button type="button" class="hero-pill is-active" data-focus="overview">Overview</button>
+                <button type="button" class="hero-pill" data-focus="console">01 Console</button>
+                <button type="button" class="hero-pill" data-focus="lounge">02 Lounge</button>
+                <button type="button" class="hero-pill" data-focus="luminaire">03 Plinth</button>
+              </div>
+            </div>
+
+            <div class="hero-3d__cta-col">
+              <button type="button" class="editorial-btn editorial-btn--light" id="hero-explore-btn">
+                <span>Explore Studio ↓</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 02 — ABOUT THE STUDIO -->
+      <section class="section-about" id="section-about">
+        <div class="container">
+          <div class="about-grid">
+            <div class="about-grid__heading" data-reveal>
+              <span class="eyebrow">02 · The Studio</span>
+              <h2 class="display-lg" style="margin-top: 1.2rem;">
+                Spaces conceived with the stillness of carved stone and natural light.
+              </h2>
+            </div>
+
+            <div class="about-grid__index" data-reveal>
+              <span>STUDIO DOSSIER</span><br />
+              <span>EST. NEW YORK · MILAN</span>
+            </div>
+
+            <div class="about-grid__media-main reveal-frame">
+              <div class="reveal-curtain"></div>
+              <img
+                src="/images/studio-atelier.jpg"
+                alt="Atelier Solis material library with travertine blocks and plaster architectural models"
+                loading="lazy"
+              />
+            </div>
+
+            <div class="about-grid__editorial" data-reveal data-delay="0.1">
+              <p class="lead-text">
+                Atelier Solis is an international interior architecture practice dedicated to private
+                residences, penthouses, and intimate cultural sanctuaries.
+              </p>
+              <p class="body-text">
+                Rejecting fleeting ornament, our studio composes interiors from raw geological
+                materials—honed travertine, hand-troweled limewash, smoked timber, and patinated
+                bronze. Every threshold is calibrated to frame daylight, silence, and human ritual.
+              </p>
+
+              <div>
+                <a href="/about.html" class="editorial-link" data-nav-link>
+                  <span>Discover More</span>
+                  <span class="arrow">→</span>
+                </a>
+              </div>
+
+              <div class="about-grid__stats">
+                <div>
+                  <div class="stat-item__num">14+</div>
+                  <div class="stat-item__label">Years Practice (Sample)</div>
+                </div>
+                <div>
+                  <div class="stat-item__num">38</div>
+                  <div class="stat-item__label">Built Sanctuaries (Sample)</div>
+                </div>
+                <div>
+                  <div class="stat-item__num">03</div>
+                  <div class="stat-item__label">Global Studios</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 03 — SELECTED WORKS -->
+      <section class="section-works" id="section-works">
+        <div class="container">
+          <div class="section-header" data-reveal>
+            <div>
+              <span class="eyebrow">03 · Selected Works</span>
+              <h2 class="display-lg" style="margin-top: 1rem;">Curated Spatial Commissions</h2>
+            </div>
+            <p class="body-text" style="max-width: 36ch;">
+              A selection of residential and hospitality environments demonstrating our material
+              language. Sample concept projects shown for editorial demonstration.
+            </p>
+          </div>
+
+          <div class="works-asymmetric" id="selected-works-grid"></div>
+
+          <div class="works-cta-wrap" data-reveal>
+            <a href="/gallery.html" class="editorial-btn" data-nav-link>
+              <span>View All Projects →</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 04 — WHY CHOOSE US -->
+      <section class="section-pillars" id="section-pillars">
+        <div class="container">
+          <div class="pillars-layout">
+            <div class="pillars-sticky" data-reveal>
+              <span class="eyebrow">04 · Our Discipline</span>
+              <h2 class="display-lg">Why Discerning Patrons Partner With Us</h2>
+              <p class="body-text">
+                Architecture at its highest level unites sculptural clarity with quiet daily comfort.
+                Six principles govern every commission inside our studio.
+              </p>
+            </div>
+
+            <div class="pillars-list" id="pillars-list" data-stagger-group></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 05 — DESIGN PHILOSOPHY -->
+      <section class="section-philosophy" id="section-philosophy">
+        <div class="container">
+          <div class="philosophy-grid">
+            <div class="philosophy-grid__copy" data-reveal>
+              <span class="eyebrow">05 · Design Philosophy</span>
+              <h2 class="display-lg">
+                We sculpt atmosphere before we select a single object.
+              </h2>
+              <p class="body-text">
+                Light is our primary structural material. Before walls are textured or stone slabs
+                are milled, we trace how morning and evening sun travel across every room—allowing
+                shadow, acoustic calm, and proportion to define the emotional cadence of a home.
+              </p>
+              <p class="body-text">
+                Each interior is conceived as a living monolith: tactile, unhurried, and built to
+                acquire richer patina over decades of habitation.
+              </p>
+            </div>
+
+            <div class="philosophy-grid__visuals">
+              <div class="philosophy-visual-primary reveal-frame">
+                <div class="reveal-curtain" style="background: var(--charcoal-soft);"></div>
+                <img
+                  src="/images/philosophy-monolith.jpg"
+                  alt="Cantilevered travertine architectural staircase bathed in diagonal golden daylight"
+                  data-parallax="10"
+                  loading="lazy"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="philosophy-quote-band" data-reveal>
+            <span class="eyebrow" style="color: var(--bg-sand); align-self: start;">Manifesto</span>
+            <blockquote>
+              “True luxury in architecture is measured not by excess, but by the depth of calm a
+              room grants the moment you step across its threshold.”
+            </blockquote>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 06 — TESTIMONIALS (Clearly Marked Placeholder Content) -->
+      <section class="section-testimonials" id="section-testimonials">
+        <div class="container">
+          <div class="testimonial-stage" data-reveal>
+            <div class="testimonial-topbar">
+              <span class="eyebrow">06 · Patron Perspectives</span>
+              <span class="testimonial-placeholder-note">
+                Placeholder Content — Awaiting Verified Client Feedback
+              </span>
+            </div>
+
+            <blockquote class="testimonial-quote" id="testimonial-quote"></blockquote>
+
+            <div class="testimonial-footer">
+              <div>
+                <div class="testimonial-author__name" id="testimonial-client"></div>
+                <div class="testimonial-author__project" id="testimonial-project"></div>
+              </div>
+
+              <div class="testimonial-controls">
+                <span
+                  class="font-mono"
+                  id="testimonial-index"
+                  style="font-size: 0.72rem; letter-spacing: 0.16em; margin-right: 0.5rem;"
+                  >01 / 03</span
+                >
+                <button
+                  type="button"
+                  class="circle-nav-btn"
+                  id="testimonial-prev"
+                  aria-label="Previous testimonial placeholder"
+                >
+                  ←
+                </button>
+                <button
+                  type="button"
+                  class="circle-nav-btn"
+                  id="testimonial-next"
+                  aria-label="Next testimonial placeholder"
+                >
+                  →
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 07 — CONTACT CTA -->
+      <section class="section-cta" id="section-cta">
+        <div class="section-cta__bg">
+          <img
+            src="/images/project-como.jpg"
+            alt="Minimalist travertine colonnade courtyard reflecting warm afternoon light"
+            data-parallax="8"
+            loading="lazy"
+          />
+        </div>
+        <div class="container">
+          <div class="section-cta__content" data-reveal>
+            <span class="eyebrow">07 · Private Commissions</span>
+            <h2 class="display-xl">Begin a Quiet Architectural Dialogue.</h2>
+            <p class="lead-text">
+              We accept a limited number of residential, hospitality, and spatial commissions each
+              year. Share your site, timeline, and aspirations with our studio principals.
+            </p>
+            <a href="/contact.html" class="editorial-btn editorial-btn--light" data-nav-link>
+              <span>Start a Project →</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- SECTION 08 — SOPHISTICATED FOOTER -->
+    <footer id="site-footer"></footer>
+
+    <script type="module" src="/src/pages/home.js"></script>
+  </body>
+</html>

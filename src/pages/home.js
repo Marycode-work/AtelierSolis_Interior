@@ -32,35 +32,61 @@ soundBtn?.addEventListener('click', () => {
 // =========================================================================
 
 const worksGrid = document.getElementById('selected-works-grid');
-if (worksGrid) {
-  worksGrid.innerHTML = PROJECTS.slice(0, 5)
-    .map(
-      (project) => `
-      <article class="project-card ${project.layoutClass}" data-reveal>
-        <div class="project-card__media reveal-frame">
-          <div class="reveal-curtain"></div>
-          <span class="project-card__badge">${project.index} · Sample</span>
-          <img src="${project.image}" alt="${project.title} — ${project.category}" loading="lazy" />
-        </div>
-        <div class="project-card__meta">
-          <span>${project.category}</span>
-          <span>${project.location}</span>
-        </div>
-        <h3 class="project-card__title">${project.title}</h3>
-        <div class="project-card__footer">
-          <span class="font-mono" style="font-size:0.68rem; color:var(--text-warm-grey); letter-spacing:0.12em;">
-            ${project.area} · ${project.year}
-          </span>
-          <button type="button" class="editorial-link" data-open-project="${project.id}">
+const COMPACT_SPANS = [
+  'works-card--span-6',
+  'works-card--span-6',
+  'works-card--span-5',
+  'works-card--span-7',
+  'works-card--span-6',
+  'works-card--span-6',
+];
+
+function renderSelectedWorks(filter = 'All', animate = false) {
+  if (!worksGrid) return;
+  const list =
+    filter === 'All' ? PROJECTS.slice(0, 6) : PROJECTS.filter((p) => p.category === filter);
+
+  worksGrid.innerHTML = list
+    .map((project, i) => {
+      const spanClass = filter === 'All' ? COMPACT_SPANS[i] || 'works-card--span-6' : 'works-card--span-6';
+      return `
+      <article class="works-card ${spanClass}" data-open-project="${project.id}">
+        <img src="${project.image}" alt="${project.title} — ${project.category}" loading="lazy" />
+        <div class="works-card__scrim"></div>
+        <div class="works-card__overlay">
+          <div>
+            <span class="works-card__cat">${project.category}</span>
+            <h3 class="works-card__title">${project.title}</h3>
+            <span class="works-card__loc">${project.location}</span>
+          </div>
+          <button type="button" class="works-card__btn" data-open-project="${project.id}">
             <span>View Project</span>
-            <span class="arrow">→</span>
+            <span class="works-circle-arrow works-circle-arrow--light">→</span>
           </button>
         </div>
       </article>
-    `
-    )
+    `;
+    })
     .join('');
+
+  if (animate) {
+    gsap.fromTo(
+      worksGrid.querySelectorAll('.works-card'),
+      { opacity: 0, y: 16 },
+      { opacity: 1, y: 0, stagger: 0.06, duration: 0.55, ease: 'power3.out' }
+    );
+  }
 }
+
+renderSelectedWorks('All', false);
+
+document.querySelectorAll('[data-works-filter]').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-works-filter]').forEach((b) => b.classList.remove('is-active'));
+    btn.classList.add('is-active');
+    renderSelectedWorks(btn.dataset.worksFilter || 'All', true);
+  });
+});
 
 const pillarsList = document.getElementById('pillars-list');
 if (pillarsList) {
@@ -75,7 +101,7 @@ if (pillarsList) {
   ).join('');
 }
 
-// Testimonial Slider (Clearly Marked Placeholders)
+// Testimonial Slider
 let activeTestimonial = 0;
 const quoteEl = document.getElementById('testimonial-quote');
 const clientEl = document.getElementById('testimonial-client');

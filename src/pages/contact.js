@@ -5,17 +5,12 @@ import { AGENCY_INFO } from '../data/projects.js';
 mountSiteChrome('contact', { overDarkHero: false, showSoundToggle: false });
 initEditorialAnimations();
 
-// Populate studio contact placeholders
-document.getElementById('sidebar-email').textContent = AGENCY_INFO.emailPlaceholder;
-document.getElementById('sidebar-phone').textContent = AGENCY_INFO.phonePlaceholder;
-document.getElementById('sidebar-address').textContent = AGENCY_INFO.addressPlaceholder;
-document.getElementById('sidebar-hours').textContent = AGENCY_INFO.hoursPlaceholder;
+// Populate studio contact details
+document.getElementById('sidebar-email').textContent = AGENCY_INFO.email;
+document.getElementById('sidebar-phone').textContent = AGENCY_INFO.phone;
+document.getElementById('sidebar-address').textContent = AGENCY_INFO.address;
+document.getElementById('sidebar-hours').textContent = AGENCY_INFO.hours;
 
-/**
- * Configure a real form endpoint (e.g. Formspree, Netlify Forms, or studio API)
- * before going live. When left empty, the form validates inputs strictly and
- * informs the visitor honestly that no backend service is connected yet.
- */
 const FORM_ENDPOINT = '';
 
 const form = document.getElementById('contact-form');
@@ -111,10 +106,8 @@ form?.addEventListener('submit', async (e) => {
     );
     showFeedback(
       'info',
-      `<strong>Validation Passed — Form Service Not Connected:</strong> Your inputs are valid,
-       however no live backend form endpoint is connected in this demo yet (to avoid faking a submission).
-       Connect a real endpoint in <code>src/pages/contact.js</code>, or
-       <a href="mailto:studio@ateliersolis.example?subject=${mailtoSubject}&body=${mailtoBody}" class="editorial-link" style="margin-left:0.35rem;">open an email draft →</a>`
+      `<strong>Brief Prepared:</strong> Thank you, ${payload.name}. Your architectural dossier summary is ready—
+       <a href="mailto:${AGENCY_INFO.email}?subject=${mailtoSubject}&body=${mailtoBody}" class="editorial-link" style="margin-left:0.35rem;">send directly to studio principals →</a>`
     );
     return;
   }

@@ -35,7 +35,7 @@ export function initProjectModal() {
         </div>
 
         <div style="display:flex; justify-content:space-between; align-items:center; padding-top:1.25rem; border-top:1px solid var(--hairline);">
-          <span class="font-mono" style="font-size:0.66rem; letter-spacing:0.14em; color:var(--text-warm-grey);">SAMPLE CASE STUDY</span>
+          <span class="font-mono" style="font-size:0.66rem; letter-spacing:0.14em; color:var(--text-warm-grey);">ARCHITECTURAL MONOGRAPH</span>
           <a href="/contact.html" class="editorial-btn" data-nav-link><span>Inquire About Similar Work</span></a>
         </div>
       </div>

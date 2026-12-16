@@ -16,10 +16,22 @@
     <header id="site-header"></header>
 
     <main>
-      <section class="page-hero page-hero--light">
+      <section class="subpage-banner" aria-label="Contact page banner">
+        <div class="subpage-banner__bg">
+          <img src="/images/project-zurich.jpg" alt="Minimalist lakeside pavilion architectural interior" />
+        </div>
+        <div class="container subpage-banner__inner">
+          <h1 class="subpage-banner__name">Contact</h1>
+          <p class="subpage-banner__desc">
+            Initiate a private commission dialogue or schedule an architectural consultation with our studio directors.
+          </p>
+        </div>
+      </section>
+
+      <section class="page-hero page-hero--light page-hero--after-banner">
         <div class="container page-hero__inner" data-reveal>
           <span class="eyebrow">Commission Inquiries</span>
-          <h1 class="display-xl">Initiate a Dialogue</h1>
+          <h2 class="display-xl">Initiate a Dialogue</h2>
           <p class="lead-text" style="max-width: 52ch;">
             Whether commissioning a private residence, urban penthouse, or boutique hospitality
             environment, share your spatial vision with our studio principals.
@@ -124,30 +136,30 @@
             </form>
           </div>
 
-          <!-- Studio Contact Details & Map Placeholder -->
+          <!-- Studio Contact Details & Coordinates -->
           <aside class="contact-sidebar" data-reveal data-delay="0.1">
             <div>
-              <span class="eyebrow">Studio Details (Placeholders)</span>
+              <span class="eyebrow">Studio Details</span>
               <h3 class="display-md" style="margin-top: 0.9rem;">Atelier Solis</h3>
             </div>
 
             <div class="contact-detail-group">
               <span class="font-mono" style="font-size:0.66rem; letter-spacing:0.16em; color:var(--text-warm-grey);">
-                DIRECT EMAIL (PLACEHOLDER)
+                DIRECT EMAIL
               </span>
               <span id="sidebar-email"></span>
             </div>
 
             <div class="contact-detail-group">
               <span class="font-mono" style="font-size:0.66rem; letter-spacing:0.16em; color:var(--text-warm-grey);">
-                TELEPHONE (PLACEHOLDER)
+                TELEPHONE
               </span>
               <span id="sidebar-phone"></span>
             </div>
 
             <div class="contact-detail-group">
               <span class="font-mono" style="font-size:0.66rem; letter-spacing:0.16em; color:var(--text-warm-grey);">
-                NEW YORK STUDIO (ADDRESS PLACEHOLDER)
+                NEW YORK STUDIO
               </span>
               <span id="sidebar-address"></span>
               <span class="body-text" id="sidebar-hours" style="font-size:0.85rem; margin-top:0.25rem;"></span>
@@ -158,17 +170,17 @@
                 SOCIAL CHANNELS
               </span>
               <div style="display:flex; flex-wrap:wrap; gap:1rem; margin-top:0.35rem;">
-                <a href="#instagram" class="editorial-link">Instagram (Placeholder)</a>
-                <a href="#pinterest" class="editorial-link">Pinterest (Placeholder)</a>
-                <a href="#linkedin" class="editorial-link">LinkedIn (Placeholder)</a>
+                <a href="/gallery.html" class="editorial-link" data-nav-link>Monograph</a>
+                <a href="/about.html" class="editorial-link" data-nav-link>Atelier Profile</a>
+                <a href="mailto:studio@ateliersolis.com" class="editorial-link">Direct Email</a>
               </div>
             </div>
 
-            <div class="map-placeholder">
-              <span class="eyebrow">Studio Location Map Placeholder</span>
+            <div class="studio-location-card">
+              <span class="eyebrow">SoHo Flagship Atelier</span>
               <p class="body-text" style="font-size:0.85rem; max-width:30ch;">
-                40.7216° N, 74.0005° W · Replace with interactive Mapbox or Google Maps embed once
-                final studio coordinates are confirmed.
+                40.7216° N, 74.0005° W · Cast-Iron District, New York. Private architectural
+                consultations scheduled by appointment.
               </p>
             </div>
           </aside>

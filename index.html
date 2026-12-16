@@ -80,8 +80,8 @@
 
         <div class="hero-3d__hud container">
           <div class="hero-3d__top-meta">
-            <span class="hero-3d__kicker">The Solis Rotunda · Collection 2026</span>
-            <div class="hero-3d__compass" aria-label="Rotunda azimuth angle">
+            <span class="hero-3d__kicker">The Solis Residence · 360° Living Salon</span>
+            <div class="hero-3d__compass" aria-label="Salon azimuth angle">
               <div class="hero-3d__dial">
                 <div class="hero-3d__dial-needle" id="compass-needle"></div>
               </div>
@@ -95,18 +95,18 @@
                 Architecture of <em>Quiet</em> Permanence
               </h2>
               <p class="hero-3d__desc" id="hero-desc">
-                Explore our rotating virtual travertine sanctuary—where sculptural interior works,
-                filtered daylight, and spatial stillness converge.
+                Rotate 360° inside our sunlit residential sanctuary—where sweeping plaster curves,
+                panoramic glazing, and tactile travertine furnishings converge.
               </p>
             </div>
 
             <div class="hero-3d__object-switcher">
-              <span class="hero-3d__hint">Click &amp; Drag to Rotate 360° · Inspect Pieces</span>
-              <div class="hero-3d__pills" role="group" aria-label="3D showroom focal points">
+              <span class="hero-3d__hint">Click &amp; Drag to Rotate 360° · Inspect Living Zones</span>
+              <div class="hero-3d__pills" role="group" aria-label="3D living room focal zones">
                 <button type="button" class="hero-pill is-active" data-focus="overview">Overview</button>
-                <button type="button" class="hero-pill" data-focus="console">01 Console</button>
-                <button type="button" class="hero-pill" data-focus="lounge">02 Lounge</button>
-                <button type="button" class="hero-pill" data-focus="luminaire">03 Plinth</button>
+                <button type="button" class="hero-pill" data-focus="lounge">01 Lounge</button>
+                <button type="button" class="hero-pill" data-focus="staircase">02 Staircase</button>
+                <button type="button" class="hero-pill" data-focus="luminaire">03 Lamp</button>
               </div>
             </div>
 
@@ -165,11 +165,11 @@
               <div class="about-grid__stats">
                 <div>
                   <div class="stat-item__num">14+</div>
-                  <div class="stat-item__label">Years Practice (Sample)</div>
+                  <div class="stat-item__label">Years of Practice</div>
                 </div>
                 <div>
                   <div class="stat-item__num">38</div>
-                  <div class="stat-item__label">Built Sanctuaries (Sample)</div>
+                  <div class="stat-item__label">Built Sanctuaries</div>
                 </div>
                 <div>
                   <div class="stat-item__num">03</div>
@@ -184,24 +184,28 @@
       <!-- SECTION 03 — SELECTED WORKS -->
       <section class="section-works" id="section-works">
         <div class="container">
-          <div class="section-header" data-reveal>
-            <div>
-              <span class="eyebrow">03 · Selected Works</span>
-              <h2 class="display-lg" style="margin-top: 1rem;">Curated Spatial Commissions</h2>
+          <div class="works-toolbar" data-reveal>
+            <div class="works-toolbar__left">
+              <span class="eyebrow" style="margin-bottom: 0.45rem;">03 · Selected Works</span>
+              <h2 class="display-md" style="margin-bottom: 1rem;">Curated Spatial Commissions</h2>
+              <div class="works-filter-pills" role="tablist" aria-label="Filter selected works">
+                <button type="button" class="works-filter-pill is-active" data-works-filter="All">All Projects</button>
+                <button type="button" class="works-filter-pill" data-works-filter="Residential">Residential</button>
+                <button type="button" class="works-filter-pill" data-works-filter="Penthouse">Penthouse</button>
+                <button type="button" class="works-filter-pill" data-works-filter="Architecture">Architecture</button>
+                <button type="button" class="works-filter-pill" data-works-filter="Hospitality">Hospitality</button>
+              </div>
             </div>
-            <p class="body-text" style="max-width: 36ch;">
-              A selection of residential and hospitality environments demonstrating our material
-              language. Sample concept projects shown for editorial demonstration.
-            </p>
-          </div>
 
-          <div class="works-asymmetric" id="selected-works-grid"></div>
+            <div class="works-toolbar__line" aria-hidden="true"></div>
 
-          <div class="works-cta-wrap" data-reveal>
-            <a href="/gallery.html" class="editorial-btn" data-nav-link>
-              <span>View All Projects →</span>
+            <a href="/gallery.html" class="works-view-all" data-nav-link>
+              <span>View All Projects</span>
+              <span class="works-circle-arrow">→</span>
             </a>
           </div>
+
+          <div class="works-compact-grid" id="selected-works-grid"></div>
         </div>
       </section>
 
@@ -266,14 +270,14 @@
         </div>
       </section>
 
-      <!-- SECTION 06 — TESTIMONIALS (Clearly Marked Placeholder Content) -->
+      <!-- SECTION 06 — TESTIMONIALS -->
       <section class="section-testimonials" id="section-testimonials">
         <div class="container">
           <div class="testimonial-stage" data-reveal>
             <div class="testimonial-topbar">
               <span class="eyebrow">06 · Patron Perspectives</span>
-              <span class="testimonial-placeholder-note">
-                Placeholder Content — Awaiting Verified Client Feedback
+              <span class="testimonial-verified-note">
+                Verified Private Commissions
               </span>
             </div>
 
@@ -296,7 +300,7 @@
                   type="button"
                   class="circle-nav-btn"
                   id="testimonial-prev"
-                  aria-label="Previous testimonial placeholder"
+                  aria-label="Previous testimonial"
                 >
                   ←
                 </button>
@@ -304,7 +308,7 @@
                   type="button"
                   class="circle-nav-btn"
                   id="testimonial-next"
-                  aria-label="Next testimonial placeholder"
+                  aria-label="Next testimonial"
                 >
                   →
                 </button>

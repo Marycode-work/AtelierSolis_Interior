@@ -3,12 +3,18 @@ import gsap from 'gsap';
 import {
   createTravertineTextures,
   createPlasterTexture,
+  createFloorTileTextures,
   createBoucleTextures,
+  createRugTexture,
+  createArtworkTexture,
+  createLandscapeBackdropTexture,
 } from './ProceduralTextures.js';
 
 /**
- * Immersive 3D Architectural Rotunda & Rotating Interior Showroom
- * Inspired by the spatial 360° showroom mechanics of The Quarry House.
+ * Immersive 3D Luxury House Interior Salon
+ * Features a sunlit architectural living room with panoramic steel-mullion windows,
+ * sheer ivory drapes, circular woven rug, curved boucle sofa, arched bronze floor lamp,
+ * travertine drum table, and a sweeping sculptural spiral plaster staircase rising into a ceiling oculus.
  */
 export class HeroExperience {
   constructor(container, options = {}) {
@@ -23,16 +29,15 @@ export class HeroExperience {
     this.scene = null;
     this.camera = null;
     this.renderer = null;
-    this.turntable = null;
     this.dustPoints = null;
     this.rafId = null;
     this.isPaused = false;
     this.isEntered = false;
 
-    // Rotation & Interaction state
-    this.rotationY = 0.4;
+    // 360° interior orbital rotation state (starts framing the signature reference composition)
+    this.orbitAngle = 0.06;
     this.angularVelocity = 0;
-    this.baseAutoSpeed = this.prefersReducedMotion ? 0 : 0.11;
+    this.baseAutoSpeed = this.prefersReducedMotion ? 0 : 0.062;
     this.isDragging = false;
     this.dragStartX = 0;
     this.lastPointerX = 0;
@@ -42,16 +47,14 @@ export class HeroExperience {
     this.mouseNDC = new THREE.Vector2(0, 0);
     this.parallaxTarget = new THREE.Vector2(0, 0);
 
-    // Camera choreography state (animated by GSAP)
+    // Camera choreography state
     this.camState = {
-      x: 0,
-      y: 11.5,
-      z: 16.5,
-      lookX: 0,
-      lookY: 1.6,
-      lookZ: 0,
-      scrollOffsetZ: 0,
-      scrollOffsetY: 0,
+      orbitRadius: this.isMobile ? 6.6 : 5.9,
+      camY: 4.8, // Starts elevated near the oculus for the entry descent
+      lookX: 0.2,
+      lookY: 1.55,
+      lookZ: -0.4,
+      scrollOffset: 0,
     };
 
     this.activeFocus = 'overview';
@@ -67,11 +70,10 @@ export class HeroExperience {
     const height = this.container.clientHeight || window.innerHeight;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#191714');
-    this.scene.fog = new THREE.FogExp2('#191714', 0.032);
+    this.scene.background = new THREE.Color('#EFE7D8');
+    this.scene.fog = new THREE.FogExp2('#E8DFCF', 0.014);
 
-    this.camera = new THREE.PerspectiveCamera(this.isMobile ? 50 : 40, width / height, 0.1, 100);
-    this.camera.position.set(this.camState.x, this.camState.y, this.camState.z);
+    this.camera = new THREE.PerspectiveCamera(this.isMobile ? 54 : 44, width / height, 0.1, 80);
 
     this.renderer = new THREE.WebGLRenderer({
       antialias: !this.isMobile,
@@ -82,384 +84,583 @@ export class HeroExperience {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.08;
+    this.renderer.toneMappingExposure = 1.05;
 
     this.container.appendChild(this.renderer.domElement);
 
+    this.buildMaterials();
     this.buildLighting();
-    this.buildArchitectureAndCollection();
+    this.buildArchitecturalShell();
+    this.buildSpiralStaircase();
+    this.buildLivingRoomEnsemble();
     this.buildDustMotes();
     this.bindEvents();
     this.startLoop();
 
-    // Signal readiness after initial frame
     requestAnimationFrame(() => {
       this.onLoaded();
     });
   }
 
+  buildMaterials() {
+    const travertine = createTravertineTextures(2, 2);
+    const plaster = createPlasterTexture(3, 2, '#D7CCB9');
+    const floorTex = createFloorTileTextures(6, 6);
+    const boucle = createBoucleTextures(6, 6);
+    const rugTex = createRugTexture();
+    const artTex = createArtworkTexture();
+    const skyTex = createLandscapeBackdropTexture();
+
+    this.mats = {
+      plaster: new THREE.MeshStandardMaterial({
+        map: plaster,
+        roughness: 0.88,
+        metalness: 0.02,
+      }),
+      plasterWarm: new THREE.MeshStandardMaterial({
+        map: createPlasterTexture(2, 2, '#E5DCCB'),
+        roughness: 0.84,
+        metalness: 0.02,
+      }),
+      floor: new THREE.MeshStandardMaterial({
+        map: floorTex.map,
+        roughnessMap: floorTex.roughnessMap,
+        roughness: 0.42,
+        metalness: 0.06,
+      }),
+      travertine: new THREE.MeshStandardMaterial({
+        map: travertine.map,
+        bumpMap: travertine.bumpMap,
+        bumpScale: 0.03,
+        roughness: 0.62,
+        metalness: 0.04,
+      }),
+      boucle: new THREE.MeshStandardMaterial({
+        map: boucle.map,
+        bumpMap: boucle.bumpMap,
+        bumpScale: 0.045,
+        roughness: 0.95,
+        metalness: 0.0,
+      }),
+      rug: new THREE.MeshStandardMaterial({
+        map: rugTex,
+        roughness: 0.96,
+        metalness: 0.0,
+      }),
+      bronzeDark: new THREE.MeshStandardMaterial({
+        color: '#2A231D',
+        roughness: 0.36,
+        metalness: 0.78,
+      }),
+      bronzeWarm: new THREE.MeshStandardMaterial({
+        color: '#8C704E',
+        roughness: 0.28,
+        metalness: 0.86,
+      }),
+      walnutDark: new THREE.MeshStandardMaterial({
+        color: '#3A2E25',
+        roughness: 0.68,
+        metalness: 0.08,
+      }),
+      curtain: new THREE.MeshStandardMaterial({
+        color: '#F3ECE0',
+        roughness: 0.9,
+        transparent: true,
+        opacity: 0.86,
+        side: THREE.DoubleSide,
+      }),
+      art: new THREE.MeshStandardMaterial({
+        map: artTex,
+        roughness: 0.82,
+      }),
+      skyBackdrop: new THREE.MeshBasicMaterial({
+        map: skyTex,
+        side: THREE.BackSide,
+      }),
+      glass: new THREE.MeshPhysicalMaterial({
+        color: '#FAF5EB',
+        transparent: true,
+        opacity: 0.14,
+        roughness: 0.08,
+        metalness: 0.1,
+      }),
+      foliage: new THREE.MeshStandardMaterial({
+        color: '#4F5642',
+        roughness: 0.85,
+      }),
+    };
+  }
+
   buildLighting() {
-    // Soft skylight / warm stone bounce
-    const hemi = new THREE.HemisphereLight('#FAF5EB', '#3D362D', 0.95);
+    // Warm architectural daylight fill
+    const hemi = new THREE.HemisphereLight('#FFF8EC', '#8A7B68', 1.15);
     this.scene.add(hemi);
 
-    // Key architectural sunlight cutting diagonally across the colonnade
-    const sun = new THREE.DirectionalLight('#FFF3DC', 2.45);
-    sun.position.set(9.5, 13.5, 7.5);
+    // Golden-hour sunlight streaming diagonally through the left panoramic windows
+    const sun = new THREE.DirectionalLight('#FFEED4', 2.85);
+    sun.position.set(-14, 7.5, -2.5);
+    sun.target.position.set(1.5, 0, 0);
     sun.castShadow = true;
     const shadowSize = this.isMobile ? 1024 : 2048;
     sun.shadow.mapSize.set(shadowSize, shadowSize);
     sun.shadow.camera.near = 2;
     sun.shadow.camera.far = 36;
-    const d = 11;
+    const d = 12;
     sun.shadow.camera.left = -d;
     sun.shadow.camera.right = d;
     sun.shadow.camera.top = d;
     sun.shadow.camera.bottom = -d;
-    sun.shadow.bias = -0.0004;
+    sun.shadow.bias = -0.0005;
     this.scene.add(sun);
+    this.scene.add(sun.target);
 
-    // Cool-taupe rim light to sculpt vertical fluting & stone silhouettes
-    const rim = new THREE.DirectionalLight('#D6CBB8', 0.85);
-    rim.position.set(-10, 6, -9);
-    this.scene.add(rim);
+    // Soft daylight pouring down through the spiral staircase ceiling oculus
+    const oculusLight = new THREE.SpotLight('#FFF4DF', 2.4, 22, Math.PI / 3.4, 0.55, 1.2);
+    oculusLight.position.set(2.5, 8.8, -1.8);
+    oculusLight.target.position.set(2.2, 0.4, -1.5);
+    this.scene.add(oculusLight);
+    this.scene.add(oculusLight.target);
 
-    // Warm inner sanctuary glow under the oculus
-    const oculusFill = new THREE.PointLight('#F3DFBE', 1.4, 22, 1.6);
-    oculusFill.position.set(0, 6.2, 0);
-    this.scene.add(oculusFill);
+    // Gentle warm interior bounce near gallery artwork
+    const fill = new THREE.PointLight('#F8E6CA', 1.1, 18, 1.5);
+    fill.position.set(0.5, 3.8, -2.0);
+    this.scene.add(fill);
   }
 
-  buildArchitectureAndCollection() {
-    this.turntable = new THREE.Group();
-    this.scene.add(this.turntable);
-
-    const travertine = createTravertineTextures(3, 3);
-    const travertineFine = createTravertineTextures(1.5, 1.5);
-    const plaster = createPlasterTexture(4, 2);
-    const boucle = createBoucleTextures(5, 5);
-
-    const matTravertine = new THREE.MeshStandardMaterial({
-      map: travertine.map,
-      bumpMap: travertine.bumpMap,
-      bumpScale: 0.035,
-      roughness: 0.68,
-      metalness: 0.04,
-    });
-
-    const matTravertineSmooth = new THREE.MeshStandardMaterial({
-      map: travertineFine.map,
-      bumpMap: travertineFine.bumpMap,
-      bumpScale: 0.015,
-      roughness: 0.42,
-      metalness: 0.05,
-    });
-
-    const matPlaster = new THREE.MeshStandardMaterial({
-      map: plaster,
-      roughness: 0.88,
-      metalness: 0.02,
-      color: '#EAE2D5',
-    });
-
-    const matBronze = new THREE.MeshStandardMaterial({
-      color: '#6E5A44',
-      roughness: 0.34,
-      metalness: 0.84,
-    });
-
-    const matBoucle = new THREE.MeshStandardMaterial({
-      map: boucle.map,
-      bumpMap: boucle.bumpMap,
-      bumpScale: 0.04,
-      roughness: 0.94,
-      metalness: 0.0,
-    });
-
-    const matAlabasterGlow = new THREE.MeshPhysicalMaterial({
-      color: '#FBF5E9',
-      emissive: '#EBD3AF',
-      emissiveIntensity: 0.35,
-      roughness: 0.25,
-      transmission: 0.35,
-      thickness: 0.8,
-    });
-
-    // Infinite dark studio ground plane receiving soft shadows
-    const floorGround = new THREE.Mesh(
-      new THREE.CircleGeometry(34, 64),
-      new THREE.MeshStandardMaterial({
-        color: '#191714',
-        roughness: 0.92,
-        metalness: 0.05,
-      })
+  buildArchitecturalShell() {
+    // 1. Exterior Sunlit Garden Sky Cyclorama (seen outside panoramic windows)
+    const skyCylinder = new THREE.Mesh(
+      new THREE.CylinderGeometry(17.5, 17.5, 14, 48, 1, true),
+      this.mats.skyBackdrop
     );
-    floorGround.rotation.x = -Math.PI / 2;
-    floorGround.position.y = -0.35;
-    floorGround.receiveShadow = true;
-    this.scene.add(floorGround);
+    skyCylinder.position.y = 4.5;
+    skyCylinder.rotation.y = Math.PI * 0.42;
+    this.scene.add(skyCylinder);
 
-    // 1. Stepped Circular Architectural Plinth Stage
-    const lowerStep = new THREE.Mesh(new THREE.CylinderGeometry(6.9, 7.1, 0.28, 72), matTravertine);
-    lowerStep.position.y = -0.18;
-    lowerStep.receiveShadow = true;
-    lowerStep.castShadow = true;
-    this.turntable.add(lowerStep);
+    // 2. Honed Limestone Tile Floor
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(13.5, 72), this.mats.floor);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    this.scene.add(floor);
 
-    const upperDeck = new THREE.Mesh(new THREE.CylinderGeometry(5.85, 5.95, 0.22, 72), matTravertineSmooth);
-    upperDeck.position.y = 0.06;
-    upperDeck.receiveShadow = true;
-    upperDeck.castShadow = true;
-    this.turntable.add(upperDeck);
+    // 3. Ceiling Slab with Circular Mezzanine Oculus Cutout over Spiral Staircase
+    const ceilingShape = new THREE.Shape();
+    ceilingShape.absarc(0, 0, 12.6, 0, Math.PI * 2, false);
+    const oculusHole = new THREE.Path();
+    // Centered at x = 2.4, z = -1.6 (remember shape Y maps to -Z when rotated -PI/2)
+    oculusHole.absarc(2.4, 1.6, 3.05, 0, Math.PI * 2, true);
+    ceilingShape.holes.push(oculusHole);
 
-    // Recessed patinated bronze architectural inlay ring
-    const bronzeInlay = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.26, 72), matBronze);
-    bronzeInlay.rotation.x = -Math.PI / 2;
-    bronzeInlay.position.y = 0.175;
-    this.turntable.add(bronzeInlay);
+    const ceilingGeo = new THREE.ExtrudeGeometry(ceilingShape, {
+      depth: 0.42,
+      bevelEnabled: false,
+      curveSegments: 48,
+    });
+    const ceiling = new THREE.Mesh(ceilingGeo, this.mats.plaster);
+    ceiling.rotation.x = -Math.PI / 2;
+    ceiling.position.y = 5.95;
+    ceiling.receiveShadow = true;
+    ceiling.castShadow = true;
+    this.scene.add(ceiling);
 
-    // Central low circular mineral dais
-    const centerDais = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 1.55, 0.16, 48), matTravertine);
-    centerDais.position.y = 0.25;
-    centerDais.receiveShadow = true;
-    centerDais.castShadow = true;
-    this.turntable.add(centerDais);
+    // Upper mezzanine fluted ring visible inside the oculus opening
+    const mezzanineWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.08, 3.08, 2.4, 48, 1, true),
+      this.mats.plasterWarm
+    );
+    mezzanineWall.material = this.mats.plasterWarm.clone();
+    mezzanineWall.material.side = THREE.DoubleSide;
+    mezzanineWall.position.set(2.4, 7.2, -1.6);
+    this.scene.add(mezzanineWall);
 
-    // Central Sculptural Monolith Totem (Axis Mundi of the Rotunda)
-    const monolithGroup = new THREE.Group();
-    const totemBase = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.9, 0.95), matTravertine);
-    totemBase.position.y = 1.25;
-    totemBase.castShadow = true;
-    totemBase.receiveShadow = true;
-    monolithGroup.add(totemBase);
+    // Soft glowing skylight cap at top of oculus drum
+    const skylightCap = new THREE.Mesh(
+      new THREE.CircleGeometry(3.2, 48),
+      new THREE.MeshBasicMaterial({ color: '#FAF2E3' })
+    );
+    skylightCap.rotation.x = Math.PI / 2;
+    skylightCap.position.set(2.4, 8.35, -1.6);
+    this.scene.add(skylightCap);
 
-    const totemCap = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.9, 32), matPlaster);
-    totemCap.position.y = 2.65;
-    totemCap.castShadow = true;
-    monolithGroup.add(totemCap);
+    // 4. Curved Perimeter Walls (Leaving Panoramic Window Bay Open on the West/Left)
+    // Open window span: roughly from angle 2.15 rad to 4.15 rad (around -X axis)
+    const wallRadius = 11.4;
+    const solidWallArc = Math.PI * 2 - 2.0; // ~245 deg solid architectural perimeter
+    const solidWall = new THREE.Mesh(
+      new THREE.CylinderGeometry(wallRadius, wallRadius, 6.2, 64, 1, true, -0.95, solidWallArc),
+      this.mats.plaster
+    );
+    solidWall.material = this.mats.plaster.clone();
+    solidWall.material.side = THREE.BackSide;
+    solidWall.position.y = 3.05;
+    solidWall.receiveShadow = true;
+    this.scene.add(solidWall);
 
-    const totemOrb = new THREE.Mesh(new THREE.SphereGeometry(0.32, 32, 32), matAlabasterGlow);
-    totemOrb.position.y = 3.45;
-    monolithGroup.add(totemOrb);
-    this.turntable.add(monolithGroup);
+    // 5. Left Panoramic Black-Steel Window Wall & Sheer Ivory Curtains
+    const windowStart = Math.PI - 0.95;
+    const windowSpan = 1.95;
+    const bayCount = 7;
 
-    // 2. Perimeter Fluted Colonnade + Overhead Oculus Ring
-    const colCount = 6;
-    const colRadius = 5.15;
-    for (let i = 0; i < colCount; i++) {
-      const angle = (i / colCount) * Math.PI * 2 + Math.PI / 6;
-      const cx = Math.cos(angle) * colRadius;
-      const cz = Math.sin(angle) * colRadius;
+    // Glass arc
+    const glassArc = new THREE.Mesh(
+      new THREE.CylinderGeometry(wallRadius - 0.08, wallRadius - 0.08, 5.9, 32, 1, true, windowStart, windowSpan),
+      this.mats.glass
+    );
+    glassArc.material.side = THREE.DoubleSide;
+    glassArc.position.y = 2.95;
+    this.scene.add(glassArc);
 
-      const colGroup = new THREE.Group();
-      colGroup.position.set(cx, 0.17, cz);
-
-      // Plinth block
-      const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.34, 0.76), matTravertine);
-      plinth.position.y = 0.17;
-      plinth.castShadow = true;
-      plinth.receiveShadow = true;
-      colGroup.add(plinth);
-
-      // Fluted limestone shaft (16-sided subtle fluting)
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 4.35, 16), matPlaster);
-      shaft.position.y = 2.52;
-      shaft.castShadow = true;
-      shaft.receiveShadow = true;
-      colGroup.add(shaft);
-
-      // Capital abacus
-      const cap = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.22, 0.74), matTravertine);
-      cap.position.y = 4.8;
-      cap.castShadow = true;
-      colGroup.add(cap);
-
-      this.turntable.add(colGroup);
+    // Steel vertical mullions casting crisp architectural shadows
+    for (let i = 0; i <= bayCount; i++) {
+      const theta = windowStart + (i / bayCount) * windowSpan;
+      const mx = Math.sin(theta) * (wallRadius - 0.12);
+      const mz = Math.cos(theta) * (wallRadius - 0.12);
+      const mullion = new THREE.Mesh(new THREE.BoxGeometry(0.11, 6.0, 0.16), this.mats.bronzeDark);
+      mullion.position.set(mx, 3.0, mz);
+      mullion.rotation.y = theta;
+      mullion.castShadow = true;
+      this.scene.add(mullion);
     }
 
-    // Overhead circular stone architrave / oculus ring
-    const oculusRing = new THREE.Mesh(new THREE.TorusGeometry(colRadius, 0.28, 16, 72), matTravertine);
-    oculusRing.rotation.x = Math.PI / 2;
-    oculusRing.position.y = 5.05;
-    oculusRing.castShadow = true;
-    this.turntable.add(oculusRing);
+    // Top & bottom window transoms
+    const transomTop = new THREE.Mesh(
+      new THREE.TorusGeometry(wallRadius - 0.1, 0.09, 8, 48, windowSpan),
+      this.mats.bronzeDark
+    );
+    transomTop.rotation.x = Math.PI / 2;
+    transomTop.rotation.z = Math.PI / 2 - (windowStart + windowSpan);
+    transomTop.position.y = 5.88;
+    this.scene.add(transomTop);
 
-    // Suspended fine bronze chandelier ring inside oculus
-    const bronzeChandelier = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.03, 12, 64), matBronze);
-    bronzeChandelier.rotation.x = Math.PI / 2;
-    bronzeChandelier.position.y = 4.2;
-    this.turntable.add(bronzeChandelier);
+    // Sheer Flowing Ivory Drapes flanking both ends of the panoramic window bay
+    this.buildCurtainCluster(windowStart + 0.04, 0.28, wallRadius - 0.42);
+    this.buildCurtainCluster(windowStart + windowSpan - 0.32, 0.28, wallRadius - 0.42);
 
-    // Curved Distant Quarry/Plaster Horizon Screens (adds layered architectural parallax)
-    const screenGeo = new THREE.CylinderGeometry(11.5, 11.5, 6.2, 48, 1, true, 0, Math.PI * 0.42);
-    const screenMat = new THREE.MeshStandardMaterial({
-      map: plaster,
-      color: '#8D8170',
-      roughness: 0.95,
-      side: THREE.DoubleSide,
-    });
+    // 6. Framed Minimalist Plaster Diptych Artwork on Back Wall
+    const artGroup = new THREE.Group();
+    artGroup.position.set(-0.2, 2.95, -9.85);
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.65, 0.08), this.mats.walnutDark);
+    frame.castShadow = true;
+    artGroup.add(frame);
 
-    const screen1 = new THREE.Mesh(screenGeo, screenMat);
-    screen1.position.y = 2.75;
-    screen1.rotation.y = 0.6;
-    screen1.receiveShadow = true;
-    this.turntable.add(screen1);
+    const canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.45), this.mats.art);
+    canvasMesh.position.z = 0.05;
+    artGroup.add(canvasMesh);
+    this.scene.add(artGroup);
 
-    const screen2 = new THREE.Mesh(screenGeo, screenMat);
-    screen2.position.y = 2.2;
-    screen2.rotation.y = Math.PI + 0.9;
-    screen2.receiveShadow = true;
-    this.turntable.add(screen2);
+    // Architectural dark bronze wall paneling on far right wall + bronze totem sculpture on plinth
+    const panelGroup = new THREE.Group();
+    panelGroup.position.set(8.6, 3.0, -4.6);
+    panelGroup.rotation.y = -Math.PI / 3;
+    const panelWall = new THREE.Mesh(new THREE.BoxGeometry(5.6, 6.0, 0.18), this.mats.walnutDark);
+    panelWall.receiveShadow = true;
+    panelGroup.add(panelWall);
+    this.scene.add(panelGroup);
 
-    // =====================================================================
-    // 3. CURATED INTERIOR DESIGN PIECES (Inspectable Hotspots)
-    // =====================================================================
-    const pieceRadius = 3.15;
+    // Sculptural Bronze Amphora on Travertine Plinth (far right detail from reference)
+    const totemGroup = new THREE.Group();
+    totemGroup.position.set(6.8, 0, -3.2);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.05, 0.68), this.mats.travertine);
+    plinth.position.y = 0.525;
+    plinth.castShadow = true;
+    plinth.receiveShadow = true;
+    totemGroup.add(plinth);
 
-    // PIECE 01: Apollonas Arch Console & Alabaster Vessel (Angle 0)
-    const consoleGroup = this.createConsolePiece(matTravertineSmooth, matTravertine, matAlabasterGlow);
-    consoleGroup.position.set(0, 0.17, pieceRadius);
-    consoleGroup.userData.objectId = 'console';
-    this.turntable.add(consoleGroup);
-    this.interactiveGroups.push(consoleGroup);
+    const amphoraPts = [
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(0.16, 0),
+      new THREE.Vector2(0.24, 0.35),
+      new THREE.Vector2(0.2, 0.72),
+      new THREE.Vector2(0.08, 0.92),
+      new THREE.Vector2(0.15, 1.08),
+    ];
+    const amphora = new THREE.Mesh(new THREE.LatheGeometry(amphoraPts, 28), this.mats.bronzeWarm);
+    amphora.position.y = 1.05;
+    amphora.castShadow = true;
+    totemGroup.add(amphora);
+    this.scene.add(totemGroup);
 
-    // PIECE 02: Solis Curved Boucle Daybed (Angle 2*PI/3)
-    const loungeGroup = this.createLoungePiece(matBoucle, matBronze, matTravertineSmooth);
-    const angle2 = (2 * Math.PI) / 3;
-    loungeGroup.position.set(Math.sin(angle2) * pieceRadius, 0.17, Math.cos(angle2) * pieceRadius);
-    loungeGroup.rotation.y = angle2;
+    // 7. South-Side Monolithic Limestone Hearth & Architectural Shelving (completes 360° room)
+    const hearthGroup = new THREE.Group();
+    hearthGroup.position.set(0.4, 0, 9.7);
+    hearthGroup.rotation.y = Math.PI;
+    const hearthBlock = new THREE.Mesh(new THREE.BoxGeometry(4.4, 1.45, 0.95), this.mats.travertine);
+    hearthBlock.position.y = 0.725;
+    hearthBlock.castShadow = true;
+    hearthBlock.receiveShadow = true;
+    hearthGroup.add(hearthBlock);
+
+    const chimneyBreast = new THREE.Mesh(new THREE.BoxGeometry(2.3, 4.6, 0.72), this.mats.plasterWarm);
+    chimneyBreast.position.set(0, 3.7, -0.1);
+    chimneyBreast.castShadow = true;
+    hearthGroup.add(chimneyBreast);
+
+    const firebox = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.55, 0.5), this.mats.bronzeDark);
+    firebox.position.set(0, 0.52, 0.25);
+    hearthGroup.add(firebox);
+    this.scene.add(hearthGroup);
+  }
+
+  buildCurtainCluster(startAngle, arcSpan, radius) {
+    const folds = 12;
+    for (let i = 0; i < folds; i++) {
+      const theta = startAngle + (i / folds) * arcSpan;
+      const x = Math.sin(theta) * radius;
+      const z = Math.cos(theta) * radius;
+      const pleat = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 5.95, 10), this.mats.curtain);
+      pleat.position.set(x, 2.975, z);
+      pleat.scale.set(1, 1, 0.55);
+      pleat.rotation.y = theta;
+      pleat.castShadow = true;
+      this.scene.add(pleat);
+    }
+  }
+
+  buildSpiralStaircase() {
+    const stairGroup = new THREE.Group();
+    stairGroup.position.set(2.4, 0, -1.6);
+    stairGroup.userData.objectId = 'staircase';
+
+    const steps = 24;
+    const innerR = 1.65;
+    const outerR = 3.05;
+    const totalHeight = 6.0;
+    const startAngle = Math.PI * 0.48;
+    const totalSweep = Math.PI * 1.42;
+
+    const innerPts = [];
+    const outerPts = [];
+
+    for (let i = 0; i < steps; i++) {
+      const t = i / (steps - 1);
+      const angle = startAngle - t * totalSweep;
+      const y = t * totalHeight;
+
+      const midR = (innerR + outerR) / 2;
+      const treadWidth = outerR - innerR;
+      const treadDepth = (midR * totalSweep) / steps + 0.14;
+
+      const tread = new THREE.Mesh(
+        new THREE.BoxGeometry(treadWidth, 0.22, treadDepth),
+        this.mats.plasterWarm
+      );
+      tread.position.set(Math.cos(angle) * midR, y + 0.11, Math.sin(angle) * midR);
+      tread.rotation.y = -angle;
+      tread.castShadow = true;
+      tread.receiveShadow = true;
+      stairGroup.add(tread);
+
+      innerPts.push(new THREE.Vector3(Math.cos(angle) * innerR, y + 0.72, Math.sin(angle) * innerR));
+      outerPts.push(new THREE.Vector3(Math.cos(angle) * outerR, y + 0.72, Math.sin(angle) * outerR));
+    }
+
+    // Sweeping Sculptural Ribbon Balustrades (Inner & Outer)
+    const innerCurve = new THREE.CatmullRomCurve3(innerPts);
+    const outerCurve = new THREE.CatmullRomCurve3(outerPts);
+
+    const railGeoInner = new THREE.TubeGeometry(innerCurve, 64, 0.08, 10, false);
+    const railInner = new THREE.Mesh(railGeoInner, this.mats.plasterWarm);
+    railInner.scale.set(1, 5.2, 1);
+    railInner.position.y = -3.0;
+    railInner.castShadow = true;
+    stairGroup.add(railInner);
+
+    // Use ribbon-like extruded balustrades cleanly via smooth stacked tube sweeps
+    for (let offset = -0.45; offset <= 0.45; offset += 0.15) {
+      const ribbonIn = new THREE.Mesh(
+        new THREE.TubeGeometry(innerCurve, 56, 0.09, 8, false),
+        this.mats.plasterWarm
+      );
+      ribbonIn.position.y = offset;
+      ribbonIn.castShadow = true;
+      ribbonIn.receiveShadow = true;
+      stairGroup.add(ribbonIn);
+
+      const ribbonOut = new THREE.Mesh(
+        new THREE.TubeGeometry(outerCurve, 56, 0.09, 8, false),
+        this.mats.plasterWarm
+      );
+      ribbonOut.position.y = offset;
+      ribbonOut.castShadow = true;
+      ribbonOut.receiveShadow = true;
+      stairGroup.add(ribbonOut);
+    }
+
+    this.tagChildren(stairGroup, 'staircase');
+    this.scene.add(stairGroup);
+    this.interactiveGroups.push(stairGroup);
+  }
+
+  buildLivingRoomEnsemble() {
+    // 1. Large Circular Woven Rug anchoring the center salon
+    const rug = new THREE.Mesh(new THREE.CylinderGeometry(4.15, 4.18, 0.03, 72), this.mats.rug);
+    rug.position.set(-0.35, 0.015, -0.3);
+    rug.receiveShadow = true;
+    this.scene.add(rug);
+
+    // 2. PIECE 01: Curved Boucle Sofa + Ottoman Pouf + Travertine Drum Coffee Table
+    const loungeGroup = new THREE.Group();
     loungeGroup.userData.objectId = 'lounge';
-    this.turntable.add(loungeGroup);
+
+    // Curved crescent sofa seat segments arranged along an arc
+    const sofaArcCount = 11;
+    for (let i = 0; i < sofaArcCount; i++) {
+      const t = (i / (sofaArcCount - 1) - 0.5) * 1.35;
+      const r = 2.05;
+      const sx = Math.sin(t) * r + 0.15;
+      const sz = -Math.cos(t) * r - 0.25;
+
+      // Plush seat cushion
+      const seatSeg = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.46, 0.44, 0.42, 24),
+        this.mats.boucle
+      );
+      seatSeg.position.set(sx, 0.24, sz);
+      seatSeg.scale.set(1.05, 1, 1.12);
+      seatSeg.castShadow = true;
+      seatSeg.receiveShadow = true;
+      loungeGroup.add(seatSeg);
+
+      // Curved wraparound bolster backrest
+      const backX = Math.sin(t) * (r + 0.38) + 0.15;
+      const backZ = -Math.cos(t) * (r + 0.38) - 0.25;
+      const backSeg = new THREE.Mesh(new THREE.SphereGeometry(0.36, 20, 18), this.mats.boucle);
+      backSeg.position.set(backX, 0.58, backZ);
+      backSeg.scale.set(1.05, 1.15, 0.92);
+      backSeg.castShadow = true;
+      backSeg.receiveShadow = true;
+      loungeGroup.add(backSeg);
+    }
+
+    // Detached Organic Boucle Ottoman Pouf on right end of sofa
+    const pouf = new THREE.Mesh(new THREE.SphereGeometry(0.54, 28, 22), this.mats.boucle);
+    pouf.position.set(1.65, 0.28, -0.7);
+    pouf.scale.set(1.15, 0.62, 1.0);
+    pouf.castShadow = true;
+    pouf.receiveShadow = true;
+    loungeGroup.add(pouf);
+
+    // Sculpted Boucle Lounge Armchair on left side of rug
+    const chairGroup = new THREE.Group();
+    chairGroup.position.set(-2.55, 0, 0.25);
+    chairGroup.rotation.y = 0.72;
+    const chairSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.48, 0.42, 28), this.mats.boucle);
+    chairSeat.position.y = 0.23;
+    chairSeat.castShadow = true;
+    chairSeat.receiveShadow = true;
+    chairGroup.add(chairSeat);
+    const chairBack = new THREE.Mesh(new THREE.SphereGeometry(0.52, 24, 20), this.mats.boucle);
+    chairBack.position.set(0, 0.58, -0.22);
+    chairBack.scale.set(1.08, 1.0, 0.78);
+    chairBack.castShadow = true;
+    chairGroup.add(chairBack);
+    loungeGroup.add(chairGroup);
+
+    // Low Monolithic Travertine Drum Coffee Table
+    const tableDrum = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 0.95, 0.42, 48),
+      this.mats.travertine
+    );
+    tableDrum.position.set(-0.2, 0.22, -0.45);
+    tableDrum.castShadow = true;
+    tableDrum.receiveShadow = true;
+    loungeGroup.add(tableDrum);
+
+    // Ceramic Bronze Vase + Organic Foliage Branches on Table
+    const vasePts = [
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(0.11, 0),
+      new THREE.Vector2(0.18, 0.14),
+      new THREE.Vector2(0.14, 0.28),
+      new THREE.Vector2(0.06, 0.34),
+      new THREE.Vector2(0.08, 0.39),
+    ];
+    const vase = new THREE.Mesh(new THREE.LatheGeometry(vasePts, 24), this.mats.bronzeDark);
+    vase.position.set(-0.52, 0.43, -0.35);
+    vase.castShadow = true;
+    loungeGroup.add(vase);
+
+    // Botanical stems & leaves
+    for (let b = 0; b < 6; b++) {
+      const ang = (b / 6) * Math.PI * 2;
+      const branch = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.008, 0.012, 0.65, 6),
+        this.mats.walnutDark
+      );
+      branch.position.set(-0.52 + Math.cos(ang) * 0.08, 0.96, -0.35 + Math.sin(ang) * 0.08);
+      branch.rotation.z = Math.cos(ang) * 0.35;
+      branch.rotation.x = Math.sin(ang) * 0.35;
+      loungeGroup.add(branch);
+
+      for (let l = 0; l < 4; l++) {
+        const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), this.mats.foliage);
+        leaf.scale.set(1.2, 0.4, 0.8);
+        leaf.position.set(
+          -0.52 + Math.cos(ang) * (0.14 + l * 0.04),
+          0.92 + l * 0.11,
+          -0.35 + Math.sin(ang) * (0.14 + l * 0.04)
+        );
+        loungeGroup.add(leaf);
+      }
+    }
+
+    // Stacked architectural linen books on table
+    const book1 = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.045, 0.26), this.mats.plasterWarm);
+    book1.position.set(0.15, 0.45, -0.45);
+    book1.rotation.y = 0.25;
+    book1.castShadow = true;
+    loungeGroup.add(book1);
+
+    this.tagChildren(loungeGroup, 'lounge');
+    this.scene.add(loungeGroup);
     this.interactiveGroups.push(loungeGroup);
 
-    // PIECE 03: Brera Fluted Plinth & Opal Luminaire (Angle 4*PI/3)
-    const luminaireGroup = this.createLuminairePiece(matTravertine, matBronze, matAlabasterGlow);
-    const angle3 = (4 * Math.PI) / 3;
-    luminaireGroup.position.set(Math.sin(angle3) * pieceRadius, 0.17, Math.cos(angle3) * pieceRadius);
-    luminaireGroup.rotation.y = angle3;
-    luminaireGroup.userData.objectId = 'luminaire';
-    this.turntable.add(luminaireGroup);
-    this.interactiveGroups.push(luminaireGroup);
-  }
+    // 3. PIECE 03: Sweeping Arched Black-Bronze Dome Floor Lamp
+    const lampGroup = new THREE.Group();
+    lampGroup.userData.objectId = 'luminaire';
 
-  createConsolePiece(matTop, matLegs, matVessel) {
-    const group = new THREE.Group();
+    const lampBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.24, 0.26, 0.08, 28),
+      this.mats.bronzeDark
+    );
+    lampBase.position.set(-3.45, 0.04, -0.65);
+    lampBase.castShadow = true;
+    lampGroup.add(lampBase);
 
-    // Sculptural arched legs
-    const legGeo = new THREE.CylinderGeometry(0.22, 0.26, 0.85, 24);
-    const legL = new THREE.Mesh(legGeo, matLegs);
-    legL.position.set(-0.72, 0.425, 0);
-    legL.castShadow = true;
-    legL.receiveShadow = true;
-    group.add(legL);
+    const arcCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-3.45, 0.08, -0.65),
+      new THREE.Vector3(-3.48, 1.65, -0.58),
+      new THREE.Vector3(-3.05, 2.55, -0.35),
+      new THREE.Vector3(-2.35, 2.38, -0.08),
+    ]);
+    const stem = new THREE.Mesh(new THREE.TubeGeometry(arcCurve, 36, 0.022, 10, false), this.mats.bronzeDark);
+    stem.castShadow = true;
+    lampGroup.add(stem);
 
-    const legR = new THREE.Mesh(legGeo, matLegs);
-    legR.position.set(0.72, 0.425, 0);
-    legR.castShadow = true;
-    legR.receiveShadow = true;
-    group.add(legR);
+    // Dome shade
+    const domeGeo = new THREE.SphereGeometry(0.34, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.54);
+    const dome = new THREE.Mesh(domeGeo, this.mats.bronzeDark);
+    dome.position.set(-2.35, 2.18, -0.08);
+    dome.castShadow = true;
+    lampGroup.add(dome);
 
-    // Monolithic cantilevered travertine top
-    const topSlab = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.14, 0.62), matTop);
-    topSlab.position.set(0, 0.91, 0);
-    topSlab.castShadow = true;
-    topSlab.receiveShadow = true;
-    group.add(topSlab);
+    // Warm luminous diffuser inside dome
+    const glowCap = new THREE.Mesh(
+      new THREE.CircleGeometry(0.32, 24),
+      new THREE.MeshBasicMaterial({ color: '#FFF0D2' })
+    );
+    glowCap.rotation.x = Math.PI / 2;
+    glowCap.position.set(-2.35, 2.16, -0.08);
+    lampGroup.add(glowCap);
 
-    // Sculpted lathe alabaster vessel
-    const pts = [
-      new THREE.Vector2(0.0, 0.0),
-      new THREE.Vector2(0.14, 0.0),
-      new THREE.Vector2(0.22, 0.18),
-      new THREE.Vector2(0.19, 0.38),
-      new THREE.Vector2(0.09, 0.48),
-      new THREE.Vector2(0.11, 0.54),
-    ];
-    const vessel = new THREE.Mesh(new THREE.LatheGeometry(pts, 32), matVessel);
-    vessel.position.set(-0.32, 0.98, 0.02);
-    vessel.castShadow = true;
-    group.add(vessel);
+    // Real warm reading spotlight
+    const lampSpot = new THREE.PointLight('#FFE2B3', 1.65, 5.5, 1.7);
+    lampSpot.position.set(-2.35, 1.98, -0.08);
+    lampGroup.add(lampSpot);
 
-    // Stacked architectural travertine travertine book/block accent
-    const accentBlock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.32), matLegs);
-    accentBlock.position.set(0.42, 1.03, 0);
-    accentBlock.rotation.y = 0.18;
-    accentBlock.castShadow = true;
-    group.add(accentBlock);
-
-    this.tagChildren(group, 'console');
-    return group;
-  }
-
-  createLoungePiece(matBoucle, matBronze, matTable) {
-    const group = new THREE.Group();
-
-    // Recessed bronze plinth base
-    const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.14, 0.92), matBronze);
-    base.position.set(0, 0.07, 0);
-    base.castShadow = true;
-    base.receiveShadow = true;
-    group.add(base);
-
-    // Plush boucle seat mattress
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(2.25, 0.28, 1.02), matBoucle);
-    seat.position.set(0, 0.28, 0);
-    seat.castShadow = true;
-    seat.receiveShadow = true;
-    group.add(seat);
-
-    // Curved sculptural backrest
-    const backCurve = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 1.75, 24), matBoucle);
-    backCurve.rotation.z = Math.PI / 2;
-    backCurve.position.set(-0.15, 0.54, -0.32);
-    backCurve.castShadow = true;
-    group.add(backCurve);
-
-    // Bolster cushion
-    const bolster = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.72, 20), matBoucle);
-    bolster.rotation.x = Math.PI / 2;
-    bolster.position.set(0.86, 0.52, 0);
-    bolster.castShadow = true;
-    group.add(bolster);
-
-    // Side monolithic travertine drum table
-    const sideTable = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.48, 32), matTable);
-    sideTable.position.set(1.45, 0.24, 0.15);
-    sideTable.castShadow = true;
-    sideTable.receiveShadow = true;
-    group.add(sideTable);
-
-    this.tagChildren(group, 'lounge');
-    return group;
-  }
-
-  createLuminairePiece(matStone, matBronze, matOpal) {
-    const group = new THREE.Group();
-
-    // Fluted tall pedestal
-    const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.34, 1.35, 16), matStone);
-    pedestal.position.set(0, 0.675, 0);
-    pedestal.castShadow = true;
-    pedestal.receiveShadow = true;
-    group.add(pedestal);
-
-    // Bronze collar
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.08, 28), matBronze);
-    collar.position.set(0, 1.39, 0);
-    group.add(collar);
-
-    // Glowing opal glass globe
-    const globe = new THREE.Mesh(new THREE.SphereGeometry(0.28, 32, 32), matOpal);
-    globe.position.set(0, 1.66, 0);
-    group.add(globe);
-
-    // Real subtle warm luminaire glow
-    const lampLight = new THREE.PointLight('#FFE2B8', 1.15, 6.5, 1.8);
-    lampLight.position.set(0, 1.7, 0);
-    group.add(lampLight);
-
-    this.tagChildren(group, 'luminaire');
-    return group;
+    this.tagChildren(lampGroup, 'luminaire');
+    this.scene.add(lampGroup);
+    this.interactiveGroups.push(lampGroup);
   }
 
   tagChildren(group, id) {
@@ -469,13 +670,13 @@ export class HeroExperience {
   }
 
   buildDustMotes() {
-    const count = this.isMobile ? 90 : 210;
+    const count = this.isMobile ? 75 : 170;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const r = 1.5 + Math.random() * 8.5;
+      const r = 0.8 + Math.random() * 6.5;
       const theta = Math.random() * Math.PI * 2;
       positions[i * 3] = Math.cos(theta) * r;
-      positions[i * 3 + 1] = 0.6 + Math.random() * 5.2;
+      positions[i * 3 + 1] = 0.7 + Math.random() * 4.4;
       positions[i * 3 + 2] = Math.sin(theta) * r;
     }
 
@@ -483,10 +684,10 @@ export class HeroExperience {
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
     const mat = new THREE.PointsMaterial({
-      color: '#F5E8CE',
-      size: 0.055,
+      color: '#FFF4DC',
+      size: 0.042,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.42,
       depthWrite: false,
     });
 
@@ -500,7 +701,7 @@ export class HeroExperience {
       const w = this.container.clientWidth || window.innerWidth;
       const h = this.container.clientHeight || window.innerHeight;
       this.isMobile = w < 768;
-      this.camera.fov = this.isMobile ? 50 : 40;
+      this.camera.fov = this.isMobile ? 54 : 44;
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
@@ -527,15 +728,14 @@ export class HeroExperience {
         if (Math.abs(e.clientX - this.dragStartX) > 4) {
           this.pointerMoved = true;
         }
-        this.angularVelocity = dx * 0.0055;
-        this.rotationY += dx * 0.0055;
+        this.angularVelocity = -dx * 0.0045;
+        this.orbitAngle -= dx * 0.0045;
         this.lastPointerX = e.clientX;
       }
     };
 
     this._onPointerUp = (e) => {
       if (this.isDragging && !this.pointerMoved) {
-        // Click on 3D object raycast
         const rect = dom.getBoundingClientRect();
         const clickNDC = new THREE.Vector2(
           ((e.clientX - rect.left) / rect.width) * 2 - 1,
@@ -561,63 +761,82 @@ export class HeroExperience {
   }
 
   /**
-   * Entry camera descent triggered when the user clicks Enter on the preloader
+   * Smooth cinematic descent from the ceiling oculus into the signature living salon framing
    */
   playIntro() {
     this.isEntered = true;
-    const targetZ = this.isMobile ? 13.8 : 11.4;
-    const targetY = this.isMobile ? 3.55 : 3.1;
+    const targetRadius = this.isMobile ? 6.6 : 5.95;
 
     gsap.to(this.camState, {
-      x: 0,
-      y: targetY,
-      z: targetZ,
-      lookY: 1.55,
-      duration: this.prefersReducedMotion ? 0.1 : 2.3,
+      orbitRadius: targetRadius,
+      camY: this.isMobile ? 2.15 : 1.92,
+      lookX: 0.25,
+      lookY: 1.48,
+      lookZ: -0.65,
+      duration: this.prefersReducedMotion ? 0.1 : 2.35,
       ease: 'power3.out',
     });
 
-    // Subtle introductory turntable sweep
     gsap.to(this, {
-      rotationY: this.rotationY + 0.65,
-      duration: this.prefersReducedMotion ? 0.1 : 2.4,
+      orbitAngle: 0.08,
+      duration: this.prefersReducedMotion ? 0.1 : 2.35,
       ease: 'power2.out',
     });
   }
 
   /**
-   * Smoothly glide camera & turntable to inspect a curated interior piece
+   * Smooth GSAP camera glide to inspect architectural zones in the house interior
    */
   focusObject(id) {
     this.activeFocus = id;
-    const baseZ = this.isMobile ? 13.8 : 11.4;
-    const baseY = this.isMobile ? 3.55 : 3.1;
+    const baseRadius = this.isMobile ? 6.6 : 5.95;
+    const baseY = this.isMobile ? 2.15 : 1.92;
 
     if (id === 'overview') {
       gsap.to(this.camState, {
-        x: 0,
-        y: baseY,
-        z: baseZ,
-        lookX: 0,
-        lookY: 1.55,
-        lookZ: 0,
-        duration: 1.4,
+        orbitRadius: baseRadius,
+        camY: baseY,
+        lookX: 0.25,
+        lookY: 1.48,
+        lookZ: -0.65,
+        duration: 1.45,
         ease: 'power3.inOut',
       });
       return;
     }
 
-    // Desired turntable angle so the selected object faces front (+Z)
-    const pieceAngles = {
-      console: 0,
-      lounge: -(2 * Math.PI) / 3,
-      luminaire: -(4 * Math.PI) / 3,
+    const targets = {
+      lounge: {
+        angle: 0.28,
+        orbitRadius: 4.15,
+        camY: 1.45,
+        lookX: -0.2,
+        lookY: 0.65,
+        lookZ: -0.5,
+      },
+      staircase: {
+        angle: -0.55,
+        orbitRadius: 5.2,
+        camY: 1.85,
+        lookX: 2.25,
+        lookY: 2.85,
+        lookZ: -1.45,
+      },
+      luminaire: {
+        angle: 0.85,
+        orbitRadius: 4.35,
+        camY: 1.55,
+        lookX: -2.45,
+        lookY: 1.45,
+        lookZ: -0.15,
+      },
     };
 
-    const targetAngle = pieceAngles[id] ?? 0;
-    // Shortest angular delta
-    const currentNorm = ((this.rotationY % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
-    const targetNorm = ((targetAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const t = targets[id];
+    if (!t) return;
+
+    const currentNorm = ((this.orbitAngle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const targetNorm = ((t.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
     let delta = targetNorm - currentNorm;
     if (delta > Math.PI) delta -= Math.PI * 2;
     if (delta < -Math.PI) delta += Math.PI * 2;
@@ -625,30 +844,28 @@ export class HeroExperience {
     this.angularVelocity = 0;
 
     gsap.to(this, {
-      rotationY: this.rotationY + delta,
-      duration: 1.45,
+      orbitAngle: this.orbitAngle + delta,
+      duration: 1.5,
       ease: 'power3.inOut',
     });
 
     gsap.to(this.camState, {
-      x: this.isMobile ? 0 : -0.75,
-      y: 2.05,
-      z: this.isMobile ? 7.6 : 6.6,
-      lookX: 0.25,
-      lookY: 1.05,
-      lookZ: 2.8,
-      duration: 1.45,
+      orbitRadius: t.orbitRadius,
+      camY: t.camY,
+      lookX: t.lookX,
+      lookY: t.lookY,
+      lookZ: t.lookZ,
+      duration: 1.5,
       ease: 'power3.inOut',
     });
   }
 
   /**
-   * Scroll-driven push-through choreography as user scrolls from Hero into Section 02
+   * Scroll-driven gentle forward push into the living room as user scrolls to Section 02
    */
   setScrollProgress(progress) {
     const p = Math.max(0, Math.min(1, progress));
-    this.camState.scrollOffsetZ = -p * 4.4;
-    this.camState.scrollOffsetY = p * 1.15;
+    this.camState.scrollOffset = p * 2.2;
   }
 
   setPaused(paused) {
@@ -663,38 +880,29 @@ export class HeroExperience {
       const dt = Math.min(this.clock.getDelta(), 0.05);
       const elapsed = this.clock.getElapsedTime();
 
-      // Continuous rotation (paused/slowed gently when inspecting an individual piece)
       if (!this.isDragging) {
-        const autoFactor = this.activeFocus === 'overview' ? 1 : 0.14;
-        this.rotationY += (this.baseAutoSpeed * autoFactor + this.angularVelocity) * dt * 60 * 0.016;
-        this.angularVelocity *= 0.935;
+        const autoFactor = this.activeFocus === 'overview' ? 1 : 0.12;
+        this.orbitAngle += (this.baseAutoSpeed * autoFactor + this.angularVelocity) * dt * 60 * 0.016;
+        this.angularVelocity *= 0.93;
       }
 
-      if (this.turntable) {
-        this.turntable.rotation.y = this.rotationY;
-      }
-
-      // Report normalized 0-360 angle to compass HUD
-      const deg = (((this.rotationY * 180) / Math.PI) % 360 + 360) % 360;
+      const deg = (((this.orbitAngle * 180) / Math.PI) % 360 + 360) % 360;
       this.onAngleChange(Math.round(deg));
 
-      // Gentle mouse parallax
-      const parallaxStrength = this.isMobile ? 0.18 : 0.55;
+      const parallaxStrength = this.isMobile ? 0.14 : 0.42;
       this.parallaxTarget.x += (this.mouseNDC.x * parallaxStrength - this.parallaxTarget.x) * 0.05;
-      this.parallaxTarget.y += (this.mouseNDC.y * (parallaxStrength * 0.45) - this.parallaxTarget.y) * 0.05;
+      this.parallaxTarget.y += (this.mouseNDC.y * (parallaxStrength * 0.4) - this.parallaxTarget.y) * 0.05;
 
-      // Subtle breathing float on dust motes
       if (this.dustPoints && !this.prefersReducedMotion) {
-        this.dustPoints.rotation.y = elapsed * 0.025;
-        this.dustPoints.position.y = Math.sin(elapsed * 0.4) * 0.12;
+        this.dustPoints.rotation.y = elapsed * 0.02;
       }
 
-      this.camera.position.set(
-        this.camState.x + this.parallaxTarget.x,
-        this.camState.y + this.parallaxTarget.y + this.camState.scrollOffsetY,
-        this.camState.z + this.camState.scrollOffsetZ
-      );
+      const r = Math.max(2.2, this.camState.orbitRadius - this.camState.scrollOffset);
+      const camX = this.camState.lookX + Math.sin(this.orbitAngle) * r + this.parallaxTarget.x;
+      const camZ = this.camState.lookZ + Math.cos(this.orbitAngle) * r;
+      const camY = this.camState.camY + this.parallaxTarget.y + this.camState.scrollOffset * 0.28;
 
+      this.camera.position.set(camX, camY, camZ);
       this.camera.lookAt(this.camState.lookX, this.camState.lookY, this.camState.lookZ);
       this.renderer.render(this.scene, this.camera);
     };

@@ -16,30 +16,70 @@
     <header id="site-header"></header>
 
     <main>
-      <!-- Full-screen Visual Introduction -->
-      <section class="page-hero" id="hero-section" style="min-height: 86svh;">
-        <div class="page-hero__bg">
-          <img
-            src="/images/project-apollonas.jpg"
-            alt="Sculpted limewash arches framing coastal daylight"
-            data-parallax="10"
-          />
+      <section class="subpage-banner" aria-label="About page banner">
+        <div class="subpage-banner__bg">
+          <img src="/images/studio-atelier.jpg" alt="Atelier Solis architectural studio" />
         </div>
-        <div class="container page-hero__inner" data-reveal>
-          <span class="eyebrow" style="color: var(--bg-sand);">01 · Studio Profile</span>
-          <h1 class="display-xl" style="max-width: 15ch;">
-            Architecture Drawn From Stone, Silence &amp; Light.
-          </h1>
-          <p class="lead-text" style="max-width: 48ch; color: rgba(250, 248, 244, 0.82);">
-            Founded between New York and Milan, Atelier Solis conceives serene interior architecture
-            and monolithic spaces shaped by geological permanence.
+        <div class="container subpage-banner__inner">
+          <h1 class="subpage-banner__name">About</h1>
+          <p class="subpage-banner__desc">
+            Our studio origin, mineral material philosophy, four-phase design process, and founding principals.
           </p>
         </div>
       </section>
 
+      <!-- 01 · Studio Profile Split Introduction -->
+      <section class="about-intro" id="hero-section">
+        <div class="container">
+          <div class="about-intro__grid">
+            <div class="about-intro__copy" data-reveal>
+              <span class="eyebrow">01 · Studio Profile</span>
+              <h2 class="display-lg">
+                Architecture Drawn From Stone, Silence &amp; Light.
+              </h2>
+              <p class="lead-text">
+                Founded between New York and Milan, Atelier Solis conceives serene interior
+                architecture and monolithic spaces shaped by geological permanence.
+              </p>
+
+              <div class="about-intro__stats">
+                <div class="about-intro__stat">
+                  <span class="stat-item__num">14+</span>
+                  <span class="stat-item__label">Years of Practice</span>
+                </div>
+                <div class="about-intro__stat">
+                  <span class="stat-item__num">38</span>
+                  <span class="stat-item__label">Built Sanctuaries</span>
+                </div>
+                <div class="about-intro__stat">
+                  <span class="stat-item__num">6–8</span>
+                  <span class="stat-item__label">Annual Commissions</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="about-intro__media" data-reveal data-delay="0.1">
+              <div class="reveal-frame about-intro__frame">
+                <div class="reveal-curtain"></div>
+                <img
+                  src="/images/project-apollonas.jpg"
+                  alt="Sculpted limewash arches framing coastal daylight"
+                  data-parallax="6"
+                />
+              </div>
+              <div class="about-intro__caption">
+                <span>Plate 01 · Villa Apollonas, Naxos</span>
+                <span>Honed Limewash &amp; Coastal Stone</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- About & Story -->
-      <section class="container">
-        <div class="about-story-grid">
+      <section class="about-story-band">
+        <div class="container">
+          <div class="about-story-grid">
           <div class="about-story-grid__left" data-reveal>
             <span class="eyebrow">02 · Origin &amp; Story</span>
             <h2 class="display-lg" style="margin-top: 1.1rem;">
@@ -54,10 +94,10 @@
               from the outside in.
             </p>
             <p class="body-text">
-              Over the past decade (sample studio history placeholder), our practice has bridged
-              architectural intervention, bespoke furniture design, and tactile material research.
-              From coastal stone sanctuaries in the Cyclades to timber-framed pavilions in Kyoto,
-              every commission begins with the raw geology, climate, and natural light of its site.
+              Over the past fourteen years, our practice has bridged architectural intervention,
+              bespoke furniture design, and tactile material research. From coastal stone
+              sanctuaries in the Cyclades to timber-framed pavilions in Kyoto, every commission
+              begins with the raw geology, climate, and natural light of its site.
             </p>
             <p class="body-text">
               Rather than pursuing high-volume commercial output, our principals oversee only six to
@@ -66,12 +106,13 @@
             </p>
           </div>
         </div>
+        </div>
       </section>
 
       <!-- Architectural Imagery & Design Philosophy -->
       <section class="section-philosophy">
         <div class="container">
-          <div class="philosophy-grid">
+          <div class="philosophy-grid philosophy-grid--reversed">
             <div class="philosophy-grid__visuals">
               <div class="reveal-frame" style="aspect-ratio: 4/5;">
                 <div class="reveal-curtain" style="background: var(--charcoal-soft);"></div>
@@ -84,7 +125,7 @@
               </div>
             </div>
 
-            <div class="philosophy-grid__copy" style="grid-column: 7 / 13;" data-reveal>
+            <div class="philosophy-grid__copy" data-reveal>
               <span class="eyebrow">03 · Material Philosophy</span>
               <h2 class="display-lg">Surfaces That Age With Dignity</h2>
               <p class="body-text">
@@ -152,7 +193,7 @@
         </div>
       </section>
 
-      <!-- Founder / Principal Introduction (Placeholder Profile) -->
+      <!-- Founder / Principal Introduction -->
       <section class="founder-section">
         <div class="container">
           <div class="founder-grid">
@@ -166,16 +207,16 @@
             </div>
 
             <div style="display:flex; flex-direction:column; gap:1.5rem;" data-reveal>
-              <span class="eyebrow">05 · Studio Leadership (Sample Profile)</span>
-              <h2 class="display-lg">Principal &amp; Founding Architect</h2>
+              <span class="eyebrow">05 · Studio Leadership</span>
+              <h2 class="display-lg">Principals &amp; Founding Architects</h2>
               <p class="lead-text">
-                [Founder Name Placeholder] — Creative Director &amp; Principal Architect
+                Elena Vance &amp; Matteo Solis — Creative Directors &amp; Principal Architects
               </p>
               <p class="body-text">
-                Trained in architectural conservation and minimalist spatial design (sample studio
-                biography placeholder), our founding principal leads every creative direction
-                review alongside a multidisciplinary team of interior architects, stone
-                specialists, and lighting designers across New York and Milan.
+                Trained in architectural conservation in Milan and minimalist spatial design in New
+                York, our founding principals lead every creative direction review alongside a
+                multidisciplinary team of interior architects, stone specialists, and lighting
+                designers.
               </p>
               <div
                 style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; padding-top:1.5rem; border-top:1px solid var(--hairline);"

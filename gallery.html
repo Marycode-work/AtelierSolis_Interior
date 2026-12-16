@@ -16,36 +16,74 @@
     <header id="site-header"></header>
 
     <main>
-      <section class="page-hero page-hero--light">
-        <div class="container page-hero__inner" data-reveal>
-          <span class="eyebrow">Portfolio Archive</span>
-          <h1 class="display-xl">Selected Architectural Works</h1>
-          <p class="lead-text" style="max-width: 52ch;">
-            An editorial monograph of residential sanctuaries, penthouses, and hospitality spaces.
-            Curated sample concept projects using temporary studio imagery.
+      <section class="subpage-banner" aria-label="Gallery page banner">
+        <div class="subpage-banner__bg">
+          <img src="/images/project-como.jpg" alt="Travertine colonnade architectural gallery" />
+        </div>
+        <div class="container subpage-banner__inner">
+          <h1 class="subpage-banner__name">Gallery</h1>
+          <p class="subpage-banner__desc">
+            An interactive curved spatial exhibition and curated portfolio archive of private residences and sanctuaries.
           </p>
         </div>
       </section>
 
-      <section class="gallery-controls">
-        <div class="container">
-          <div class="gallery-filters">
-            <div class="filter-tabs" role="tablist" aria-label="Filter projects by category">
-              <button type="button" class="filter-tab is-active" data-filter="All">All Works (06)</button>
-              <button type="button" class="filter-tab" data-filter="Residential">Residential</button>
-              <button type="button" class="filter-tab" data-filter="Penthouse">Penthouse</button>
-              <button type="button" class="filter-tab" data-filter="Architecture">Architecture</button>
-              <button type="button" class="filter-tab" data-filter="Hospitality">Hospitality</button>
+      <section class="arc-gallery" id="arc-gallery" aria-label="Curved Architectural Spatial Gallery">
+        <div class="arc-gallery__topbar container">
+          <div class="arc-gallery__topbar-left">
+            <span class="eyebrow">Spatial Exhibition · Collection No. 02</span>
+            <span class="arc-gallery__progress" id="arc-progress" aria-live="polite">00%</span>
+          </div>
+          <div class="arc-gallery__topbar-right">
+            <div class="arc-gallery__arrows" aria-label="Rotate gallery arc">
+              <button type="button" class="circle-nav-btn" id="arc-prev-btn" aria-label="Previous plate">←</button>
+              <button type="button" class="circle-nav-btn" id="arc-next-btn" aria-label="Next plate">→</button>
             </div>
-            <span class="font-mono" id="gallery-count" style="font-size:0.7rem; letter-spacing:0.16em; color:var(--text-warm-grey);">
-              SHOWING 06 SAMPLE PROJECTS
-            </span>
+            <a href="#portfolio-archive" class="editorial-link">
+              <span>Portfolio Archive</span>
+              <span class="arrow">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="arc-gallery__stage" id="arc-stage">
+          <div class="arc-carousel__wrap">
+            <div class="arc-carousel__images" id="arc-carousel-images"></div>
+          </div>
+
+          <div class="arc-gallery__title" aria-live="polite">
+            <p class="arc-gallery__prefix" id="arc-title-prefix">The</p>
+            <p class="arc-gallery__name" id="arc-title-name">Quarry House</p>
+            <p class="arc-gallery__sub" id="arc-title-sub">Naxos, Greece · Honed Naxian Marble</p>
+            <span class="arc-gallery__hint">Drag · Swipe · Arrow Keys to Rotate · Click Plate to Expand</span>
           </div>
         </div>
       </section>
 
-      <section class="container">
-        <div class="gallery-editorial-grid" id="gallery-grid"></div>
+      <section class="archive-section" id="portfolio-archive">
+        <div class="container">
+          <div class="archive-toolbar" data-reveal>
+            <div class="archive-toolbar__head">
+              <span class="eyebrow">Portfolio Archive</span>
+              <h2 class="display-md">Selected Architectural Works</h2>
+            </div>
+
+            <div class="gallery-filters">
+              <div class="filter-tabs" role="tablist" aria-label="Filter projects by category">
+                <button type="button" class="filter-tab is-active" data-filter="All">All Works (06)</button>
+                <button type="button" class="filter-tab" data-filter="Residential">Residential</button>
+                <button type="button" class="filter-tab" data-filter="Penthouse">Penthouse</button>
+                <button type="button" class="filter-tab" data-filter="Architecture">Architecture</button>
+                <button type="button" class="filter-tab" data-filter="Hospitality">Hospitality</button>
+              </div>
+              <span class="font-mono archive-count" id="gallery-count">
+                SHOWING 06 WORKS
+              </span>
+            </div>
+          </div>
+
+          <div class="gallery-masonry" id="gallery-grid" data-cols="3"></div>
+        </div>
       </section>
 
       <section class="section-cta">

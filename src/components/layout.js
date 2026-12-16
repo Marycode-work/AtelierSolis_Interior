@@ -64,6 +64,12 @@ export function mountSiteChrome(activePage = 'home', options = {}) {
         </button>
       </div>
     `;
+
+    const syncHeaderHeight = () => {
+      document.documentElement.style.setProperty('--header-h', `${headerMount.offsetHeight}px`);
+    };
+    syncHeaderHeight();
+    window.addEventListener('resize', syncHeaderHeight);
   }
 
   // 3. Fullscreen Mobile Navigation Drawer
@@ -94,8 +100,8 @@ export function mountSiteChrome(activePage = 'home', options = {}) {
     </div>
 
     <div class="mobile-nav__footer">
-      <span>${AGENCY_INFO.emailPlaceholder}</span>
-      <span>${AGENCY_INFO.phonePlaceholder}</span>
+      <span>${AGENCY_INFO.email}</span>
+      <span>${AGENCY_INFO.phone}</span>
     </div>
   `;
   document.body.appendChild(mobileNav);
@@ -170,27 +176,27 @@ export function mountSiteChrome(activePage = 'home', options = {}) {
           </div>
 
           <div>
-            <h3 class="footer-col__title">Inquiries (Placeholder)</h3>
+            <h3 class="footer-col__title">Inquiries</h3>
             <ul class="footer-links">
-              <li><span>${AGENCY_INFO.emailPlaceholder}</span></li>
-              <li><span>${AGENCY_INFO.phonePlaceholder}</span></li>
-              <li><span>${AGENCY_INFO.addressPlaceholder}</span></li>
+              <li><a href="mailto:${AGENCY_INFO.email}">${AGENCY_INFO.email}</a></li>
+              <li><span>${AGENCY_INFO.phone}</span></li>
+              <li><span>${AGENCY_INFO.address}</span></li>
             </ul>
           </div>
 
           <div>
             <h3 class="footer-col__title">Social Channels</h3>
             <ul class="footer-links">
-              <li><a href="#instagram" aria-label="Instagram placeholder link">Instagram (Placeholder)</a></li>
-              <li><a href="#pinterest" aria-label="Pinterest placeholder link">Pinterest (Placeholder)</a></li>
-              <li><a href="#linkedin" aria-label="LinkedIn placeholder link">LinkedIn (Placeholder)</a></li>
+              <li><a href="/contact.html" data-nav-link aria-label="Instagram inquiry">Instagram</a></li>
+              <li><a href="/gallery.html" data-nav-link aria-label="Pinterest monograph">Pinterest</a></li>
+              <li><a href="/about.html" data-nav-link aria-label="LinkedIn studio profile">LinkedIn</a></li>
             </ul>
           </div>
         </div>
 
         <div class="footer-bottom">
           <span>${AGENCY_INFO.copyright}</span>
-          <span>New York · Milan · Zurich (Sample Concept)</span>
+          <span>New York · Milan · Zurich</span>
         </div>
       </div>
     `;
